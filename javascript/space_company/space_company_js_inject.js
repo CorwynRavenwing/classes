@@ -35,6 +35,7 @@ var prior_cick_time;
 
 // global variable
 var tick_id;
+var dying = false;
 
 // tick_start is way lower, so it can call tick()
 function tick_stop() {
@@ -43,6 +44,7 @@ function tick_stop() {
         clearInterval(tick_id);
         console.warn("tick stop", tick_id);
         tick_id = 0;
+        dying = true;
     }
 }
 
@@ -1379,7 +1381,9 @@ function details_2_cost_need_make(orig_details, pane_title, purchase, clean_name
         .split("{")
         .filter(filter_not_empty)
         ;
-    // console.log('sections:', sections);
+    if (dying) {
+        console.log('DEBUG sections:', sections);
+    }
     var cleaned = sections.map(
         function(section){
             var fragments = section
@@ -1400,6 +1404,9 @@ function details_2_cost_need_make(orig_details, pane_title, purchase, clean_name
         .flat()
         .filter(filter_not_empty)
         ;
+    if (dying) {
+        console.log('DEBUG cleaned:', cleaned);
+    }
 
     var answers = cleaned.map(function(section) {
         var pieces = section.split(":");
@@ -1410,6 +1417,10 @@ function details_2_cost_need_make(orig_details, pane_title, purchase, clean_name
         }
         return pieces;
     });
+    if (dying) {
+        console.log('DEBUG answers:', answers);
+    }
+
     // if (pane_title === "travel") {
     //     // Interstellar.
     //     console.log('orig_details:', orig_details);
@@ -1420,8 +1431,14 @@ function details_2_cost_need_make(orig_details, pane_title, purchase, clean_name
     var answers_lowercase = answers.map(function([label, data]) {
         return [label.toLowerCase(), data];
     });
+    if (dying) {
+        console.log('DEBUG answers_lowercase:', answers_lowercase);
+    }
+
     var c_n_m_entries = arraysFromEntries(answers_lowercase);
-    // console.log('c_n_m_entries [A]:', c_n_m_entries);
+    if (dying) {
+        console.log('DEBUG c_n_m_entries [A]:', c_n_m_entries);
+    }
 
     var c_n_m_keys = Object.keys(c_n_m_entries);
     var prior_key = "";
@@ -1474,7 +1491,9 @@ function details_2_cost_need_make(orig_details, pane_title, purchase, clean_name
             }
         }
     });
-    // console.log('c_n_m_entries [B]:', c_n_m_entries);
+    if (dying) {
+        console.log('DEBUG c_n_m_entries [B]:', c_n_m_entries);
+    }
 
     c_n_m.details = details;
 
@@ -1499,6 +1518,13 @@ function details_2_cost_need_make(orig_details, pane_title, purchase, clean_name
         c_n_m.make_item = "ERROR: make.length > 1";
         c_n_m.make_count = make_entries.length;
     }
+
+    if (dying) {
+        console.log('DEBUG c_n_m [B]:', c_n_m);
+    }
+
+    // And now mark the process as *not* dying anymore:
+    dying = false;
 
     return c_n_m;
 }
@@ -2012,7 +2038,7 @@ function update_clack_fields(clack, pane_title, quantities) {
     //     var q = quantities[substance];
     //     if (q) {
     //         if (TEST) {
-    //             console.log('DEBUG: substance=', substance, 'q=', q);
+    //             // console.log('DEBUG: substance=', substance, 'q=', q);
     //         }
 
     //         clack.max = q.max;
@@ -2020,7 +2046,7 @@ function update_clack_fields(clack, pane_title, quantities) {
     //     } else {
     //         if (pane_title === "rocket") {
     //             if (TEST) {
-    //                 console.log('DEBUG: substance=', substance, 'NO q=', q);
+    //                 // console.log('DEBUG: substance=', substance, 'NO q=', q);
     //             }
     //         }
     //     }
