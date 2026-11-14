@@ -2542,13 +2542,13 @@ function colorize_clack(clack, class_groups) {
                 const [substance, count] = entry;
                 var cost_time = high_cost_time[substance];
                 if (cost_time === "INF") {
-                max_time = cost_time;
-                max_substance = substance;
-            } else if (max_time !== "INF") {
-                if (cost_time > max_time) {
                     max_time = cost_time;
                     max_substance = substance;
-                }
+                } else if (max_time !== "INF") {
+                    if (cost_time > max_time) {
+                        max_time = cost_time;
+                        max_substance = substance;
+                    }
                 }
                 return substance + ": " + from_number(count) + " (" + toElapsedTime(cost_time) + ")";
             });
@@ -3059,14 +3059,14 @@ function tick() {
             "bump_max",
             "high_cost",
             "high_rate",
-            "unknown_substance",
+            "unknown",
             "no_button",
-            "clickable_ok"
+            "OK"
         ],
         // 2. States based on whether it is requested / being acted on
         request: [
-            "click_me",
-            "click_me_maybe",
+            "requested",
+            "unrequested",
             "clicking",
             "auto_request"
         ],
