@@ -2495,76 +2495,53 @@ function get_all_clacks(tabs_available, quantities) {
     return clacks_ob;
 }
 
-function colorize_clacks_by_clickable(clacks_by_clickable, all_click_classes) {
+function colorize_clack(clack, class_groups) {
     "use strict";
+    var tr = $("#" + clack.tr_id);
+    if (!tr.length) {
+        return;
+    }
 
-    var filtered;
+    var pop_up = [];
 
-    filtered = clacks_by_clickable.no_button || [];
-    // console.warn('filter: setting', filtered.length, 'items of type', "no_button", 'to class', "no_button");
-    filtered.forEach(function(clack) {
-        // console.log('debug; clack (no button)', clack);
-        var tr_id = clack.tr_id;
-        var tr = $( "#" + tr_id );
-        add_class_remove_others(tr, "no_button", all_click_classes, clack.clean_name);
-        // console.log("tr_id", tr_id, "class", "no_button", "tr", tr);
-        set_display_value(clack.display_id, "");
-        set_ob_title_by_string(tr, "No button");
-        // set_ob_title_blank(tr);
-    });
+    // --- 1. CLICKABLE GROUP & DISPLAY/TOOLTIP BASE ---
 
-    filtered = clacks_by_clickable.unknown || [];
-    // console.warn('filter: setting', filtered.length, 'items of type', "unknown", 'to class', "unknown_substance");
-    filtered.forEach(function(clack) {
-        // console.log('debug; clack (unknown)', clack);
-        var tr_id = clack.tr_id;
-        var tr = $( "#" + tr_id );
-        add_class_remove_others(tr, "unknown_substance", all_click_classes, clack.clean_name);
-        // console.log("tr_id", tr_id, "class", "unknown_substance", "tr", tr);
+    // Direct pass-through matching clack.clickable (defaults to "OK")
+    var clickable_class = clack.clickable || "OK";
 
-        var pop_up = safeEntries(clack.unknown).map(function(entry) {
-            const [substance, count] = entry;
-            return "Unknown: " + substance + ": " + from_number(count);
-        });
-        set_display_value(clack.display_id, pop_up[0]);
-        set_ob_title_by_array(tr, pop_up);
-    });
+    switch (clack.clickable) {
+        case "no_button":
+            pop_up.push("No button");
+            set_display_value(clack.display_id, "");
+            break;
 
-    filtered = clacks_by_clickable.bump_max || [];
-    // console.warn('filter: setting', filtered.length, 'items of type', "bump_max", 'to class', "bump_max");
-    filtered.forEach(function(clack) {
-        // console.log('debug; clack (bump max)', clack);
-        var tr_id = clack.tr_id;
-        var tr = $( "#" + tr_id );
-        add_class_remove_others(tr, "bump_max", all_click_classes, clack.clean_name);
-        // console.log("tr_id", tr_id, "class", "bump_max", "tr", tr);
+        case "unknown":
+            var pop_up_unknown = safeEntries(clack.unknown).map(function(entry) {
+                const [substance, count] = entry;
+                return "Unknown: " + substance + ": " + from_number(count);
+            });
+            set_display_value(clack.display_id, pop_up_unknown[0]);
+            pop_up = pop_up.concat(pop_up_unknown);
+            break;
 
-        var pop_up = safeEntries(clack.bump_max).map(function(entry) {
-            const [substance, count] = entry;
-            return substance + ": " + from_number(count);
-        });
-        set_display_value(clack.display_id, pop_up[0]);
-        pop_up.unshift("Bump max:");
-        set_ob_title_by_array(tr, pop_up);
-    });
+        case "bump_max":
+            var pop_up_bump = safeEntries(clack.bump_max).map(function(entry) {
+                const [substance, count] = entry;
+                return substance + ": " + from_number(count);
+            });
+            set_display_value(clack.display_id, pop_up_bump[0]);
+            pop_up.push("Bump max:");
+            pop_up = pop_up.concat(pop_up_bump);
+            break;
 
-    filtered = clacks_by_clickable.high_cost || [];
-    // console.warn('filter: setting', filtered.length, 'items of type', "high_cost", 'to class', "high_cost");
-    filtered.forEach(function(clack) {
-        // console.log('debug; clack (high cost)', clack);
-        var tr_id = clack.tr_id;
-        var tr = $( "#" + tr_id );
-        add_class_remove_others(tr, "high_cost", all_click_classes, clack.clean_name);
-        // console.log("tr_id", tr_id, "class", "high_cost", "tr", tr);
-
-        var high_cost_time = clack.high_cost_time;
-        var max_time = 0;
-        var max_substance = "";
-        var pop_up = safeEntries(clack.high_cost).map(function(entry) {
-            const [substance, count] = entry;
-
-            var cost_time = high_cost_time[substance];
-            if (cost_time === "INF") {
+        case "high_cost":
+            var max_time = 0;
+            var max_substance = "";
+            var high_cost_time = clack.high_cost_time;
+            var pop_up_cost = safeEntries(clack.high_cost).map(function(entry) {
+                const [substance, count] = entry;
+                var cost_time = high_cost_time[substance];
+                if (cost_time === "INF") {
                 max_time = cost_time;
                 max_substance = substance;
             } else if (max_time !== "INF") {
@@ -2572,68 +2549,72 @@ function colorize_clacks_by_clickable(clacks_by_clickable, all_click_classes) {
                     max_time = cost_time;
                     max_substance = substance;
                 }
-            }
+                }
+                return substance + ": " + from_number(count) + " (" + toElapsedTime(cost_time) + ")";
+            });
+            set_display_value(clack.display_id, toHHMMSS(max_time) + " " + max_substance);
+            pop_up.push("High cost:");
+            pop_up = pop_up.concat(pop_up_cost);
+            pop_up.push("");
+            pop_up.push("MAX: " + toElapsedTime(max_time));
+            break;
 
-            return substance + ": " + from_number(count) + " (" + toElapsedTime(cost_time) + ")";
-        });
-        set_display_value(clack.display_id, toHHMMSS(max_time) + " " + max_substance);
-        pop_up.unshift("High cost:");
+        case "high_rate":
+            var pop_up_rate = safeEntries(clack.high_rate).map(function(entry) {
+                const [substance, count] = entry;
+                return substance + ": " + from_number(count);
+            });
+            set_display_value(clack.display_id, pop_up_rate[0]);
+            pop_up.push("High rate/sec:");
+            pop_up = pop_up.concat(pop_up_rate);
+            break;
+
+        case "OK":
+        default:
+            set_display_value(clack.display_id, "");
+            pop_up.push("OK");
+            break;
+    }
+
+    // Add a separator if Section 1 generated specific details,
+    // to cleanly isolate it from Sections 2 and 3 info.
+    if (clack.clickable !== "OK" && clack.clickable !== "no_button") {
         pop_up.push("");
-        pop_up.push("MAX: " + toElapsedTime(max_time));
-        set_ob_title_by_array(tr, pop_up);
-    });
+    }
 
-    filtered = clacks_by_clickable.high_rate || [];
-    // console.warn('filter: setting', filtered.length, 'items of type', "high_rate", 'to class', "high_rate");
-    filtered.forEach(function(clack) {
-        // console.log('debug; clack (high rate/sec)', clack);
-        var tr_id = clack.tr_id;
-        var tr = $( "#" + tr_id );
-        add_class_remove_others(tr, "high_rate", all_click_classes, clack.clean_name);
-        // console.log("tr_id", tr_id, "class", "high_rate", "tr", tr);
+    // Apply group 1: Clickable state class
+    add_class_remove_others(tr, clickable_class, class_groups.clickable, clack.clean_name);
 
-        var pop_up = safeEntries(clack.high_rate).map(function(entry) {
-            const [substance, count] = entry;
-            return substance + ": " + from_number(count);
-        });
-        set_display_value(clack.display_id, pop_up[0]);
-        pop_up.unshift("High rate/sec:");
-        set_ob_title_by_array(tr, pop_up);
-    });
 
-    return;
+    // --- 2. REQUEST GROUP ---
+    var request_class = clack.click_requested ? "requested" : "unrequested";
+
+    // Add request status line to the unified popup array
+    pop_up.push(clack.click_requested ? "Requested" : "NOT requested");
+
+    // Apply group 2: Request status class
+    add_class_remove_others(tr, request_class, class_groups.request, clack.clean_name);
+
+
+    // --- 3. TYPE GROUP ---
+    var type_class = clack.type || "normal";
+
+    // Add type line to the unified popup array (capitalized or raw as preferred)
+    pop_up.push(type_class.charAt(0).toUpperCase() + type_class.slice(1));
+
+    // Apply group 3: Clack flavor/type class
+    add_class_remove_others(tr, type_class, class_groups.type, clack.clean_name);
+
+
+    // --- FINAL TOOLTIP ASSIGNMENT ---
+    set_ob_title_by_array(tr, pop_up);
 }
 
-function colorize_clacks_by_requested(ok_requested, ok_UNrequested, all_click_classes) {
+function colorize_all_clacks(all_clacks_list, class_groups) {
     "use strict";
-
-    // console.warn('filter: setting', ok_requested.length, 'items of type', "requested: yes", 'to class', "click_me");
-    ok_requested.forEach(function(clack) {
-        // console.log('debug; clack (requested yes)', clack);
-        var tr_id = clack.tr_id;
-        var tr = $( "#" + tr_id );
-        add_class_remove_others(tr, "click_me", all_click_classes, clack.clean_name);
-        // console.log("tr_id", tr_id, "class", "click_me", "tr", tr);
-
-        set_display_value(clack.display_id, "");
-        set_ob_title_by_string(tr, "Okay: requested");
-        // set_ob_title_blank(tr);
+    all_clacks_list.forEach(function(clack) {
+        colorize_clack(clack, class_groups);
     });
-
-    // console.warn('filter: setting', ok_UNrequested.length, 'items of type', "requested: no", 'to class', "click_me_maybe");
-    ok_UNrequested.forEach(function(clack) {
-        // console.log('debug; clack (requested no)', clack);
-        var tr_id = clack.tr_id;
-        var tr = $( "#" + tr_id );
-        add_class_remove_others(tr, "click_me_maybe", all_click_classes, clack.clean_name);
-        // console.log("tr_id", tr_id, "class", "click_me_maybe", "tr", tr);
-
-        set_display_value(clack.display_id, "");
-        set_ob_title_by_string(tr, "Okay: NOT requested");
-        // set_ob_title_blank(tr);
-    });
-
-    return;
 }
 
 function perform_click(clack, all_click_classes) {
