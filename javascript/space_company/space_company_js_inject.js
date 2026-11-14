@@ -976,7 +976,7 @@ function get_high_cost_and_time_ob(costs_ob, quantities) {
         var item_count = item_ob.count;
         var item_rate = item_ob.rate;
         if (item_count === "") {
-            console.log('DEBUG: checking high cost for non-counted substance', substance, 'needed', needed, 'count', item_count);
+            console.warn('DEBUG: checking high cost for non-counted substance', substance, 'needed', needed, 'count', item_count);
             // no count: ignore
             return null;
         }
@@ -1035,7 +1035,7 @@ function get_high_rate_ob(rates_ob, quantities) {
         }
         var rate_value = item_ob.rate;
         if (rate_value === "") {
-            console.log('DEBUG: checking high rate for non-counted substance', substance, 'needed', needed, 'count', rate_value);
+            console.warn('DEBUG: checking high rate for non-counted substance', substance, 'needed', needed, 'count', rate_value);
             // no rate -> no problem
             return false;
         }
