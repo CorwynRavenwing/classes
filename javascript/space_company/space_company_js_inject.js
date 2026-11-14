@@ -3072,16 +3072,36 @@ function tick() {
 
     if (TEST) { console.log('clacks_by_clickable:', clacks_by_clickable); }
 
-    var all_click_classes = [
+    // 1. States based on whether the clack can be afforded / clicked right now
+    var all_clickable_classes = [
         "bump_max",
         "high_cost",
         "high_rate",
+        "unknown_substance",
+        "no_button",
+        "clickable_ok" // optional distinct class for an "OK" clickable state if you want one
+    ];
+
+    // 2. States based on whether it is requested / being acted on
+    var all_request_classes = [
         "click_me",
         "click_me_maybe",
         "clicking",
-        "auto_request",
-        "unknown_substance",
-        "no_button"
+        "auto_request"
+    ];
+
+    // 3. States based on the flavor/type of the Clack
+    var all_type_classes = [
+        "type_normal",
+        "type_gain",
+        "type_storage",
+        "type_dyson",
+        "type_science",
+        "type_technologies",
+        "type_wonder",
+        "type_rocket",
+        "type_explore",
+        "type_research"
     ];
 
     colorize_clacks_by_clickable(clacks_by_clickable, all_click_classes);
