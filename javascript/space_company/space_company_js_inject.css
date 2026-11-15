@@ -9,29 +9,52 @@
     border: 2px solid red;
 }
 
-/* right pane of clacks: */
+/* right pane of clacks - Clickability Group: */
+
+/* Bump Max Pairs */
 .bump_max {
-    background-color: pink;
+    background-color: #FFE4E1; /* Misty Rose (dimmer/unrequested) */
+}
+.bump_max.requested {
+    background-color: pink;     /* Bright pink (requested) */
 }
 
-.unknown_substance {
-    background-color: lightgray;
+/* Unknown Pairs */
+.unknown {
+    background-color: #F5F5F5; /* Ultra-pale gray (dimmer/unrequested) */
+}
+.unknown.requested {
+    background-color: lightgray; /* Standard light gray (requested) */
 }
 
+/* High Cost Pairs */
 .high_cost {
-    background-color: yellow;
+    background-color: #FFFFE0; /* Light yellow (dimmer/unrequested) */
 }
 
+.high_cost.requested {
+    background-color: yellow;   /* Standard yellow (requested) */
+}
+
+/* High Rate Pairs */
 .high_rate {
-    background-color: orange;
+    background-color: #FFE5CC; /* Dimmer orange / (dimmer/unrequested) */
 }
 
-.click_me_maybe {
+.high_rate.requested {
+    background-color: orange;   /* Standard orange (requested) */
+}
+
+/* no color differentiation for requested no-button as clicking is impossible */
+.no_button {
+    background-color: lavender;
+}
+
+.OK {
     background-color: #E0FFFF;      /* Light Cyan, per https://cssgradient.io */
 }
-
-.click_me {
-    background-color: lightgreen;
+.OK.requested {
+    background-color: lightgreen;   /* Dimmer green (requested) */
 }
 
 .clicking {
@@ -40,10 +63,6 @@
 
 .auto_request {
     background-color: red;
-}
-
-.no_button {
-    background-color: lavender;
 }
 
 /* per-clack display field */
@@ -65,6 +84,16 @@
     border: 5px solid lightgreen;
 }
 
+/* Interface Error States */
+.CLICK_ERROR,
+.REQUEST_ERROR,
+.TYPE_ERROR {
+    background-color: magenta;
+    color: white;
+    font-weight: bold;
+    border: 2px dashed black;
+}
+
 /* Since the "make Destroy buttons red" option doesn't work: */
 #antimatter_drive_destroy,
 button.destroy {
@@ -80,4 +109,35 @@ button.destroy {
 li.active {
     /* background-color: lightblue; */  /* this is overridden to #FFFFFF in the game */
     border: dashed 2px blue;
+}
+
+/* Softer active states specifically for Dyson clacks */
+.dyson.clicking {
+    background-color: #77B377; /* Muted sage green instead of dark green */
+}
+
+.dyson.auto_request {
+    background-color: #E07A7A; /* Soft coral/salmon instead of jarring deep red */
+}
+
+/* Distinct thick borders for resource production and capacity */
+.gain {
+    border: 3px solid #2E8B57; /* SeaGreen */
+    font-variant: small-caps;
+}
+
+.storage {
+    border: 3px solid #4169E1; /* RoyalBlue */
+    font-variant: small-caps;
+}
+
+/* Auto-managed progression categories */
+.science,
+.technologies,
+.research,
+.explore,
+.wonder,
+.rocket {
+    border: 2px dashed #6A5ACD; /* SlateBlue dashed border */
+    font-variant: small-caps;
 }
