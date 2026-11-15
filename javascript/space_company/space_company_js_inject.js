@@ -2502,7 +2502,9 @@ function colorize_clack(clack, class_groups) {
         return;
     }
 
+    // Declare variables outside the switch
     var pop_up = [];
+    var pop_up_unknown, pop_up_bump, max_time, max_substance, high_cost_time, pop_up_cost, pop_up_rate;
 
     // --- 1. CLICKABLE GROUP & DISPLAY/TOOLTIP BASE ---
 
@@ -2516,7 +2518,7 @@ function colorize_clack(clack, class_groups) {
             break;
 
         case "unknown":
-            var pop_up_unknown = safeEntries(clack.unknown).map(function(entry) {
+            pop_up_unknown = safeEntries(clack.unknown).map(function(entry) {
                 const [substance, count] = entry;
                 return "Unknown: " + substance + ": " + from_number(count);
             });
@@ -2525,7 +2527,7 @@ function colorize_clack(clack, class_groups) {
             break;
 
         case "bump_max":
-            var pop_up_bump = safeEntries(clack.bump_max).map(function(entry) {
+            pop_up_bump = safeEntries(clack.bump_max).map(function(entry) {
                 const [substance, count] = entry;
                 return substance + ": " + from_number(count);
             });
@@ -2535,10 +2537,10 @@ function colorize_clack(clack, class_groups) {
             break;
 
         case "high_cost":
-            var max_time = 0;
-            var max_substance = "";
-            var high_cost_time = clack.high_cost_time;
-            var pop_up_cost = safeEntries(clack.high_cost).map(function(entry) {
+            max_time = 0;
+            max_substance = "";
+            high_cost_time = clack.high_cost_time;
+            pop_up_cost = safeEntries(clack.high_cost).map(function(entry) {
                 const [substance, count] = entry;
                 var cost_time = high_cost_time[substance];
                 if (cost_time === "INF") {
@@ -2560,7 +2562,7 @@ function colorize_clack(clack, class_groups) {
             break;
 
         case "high_rate":
-            var pop_up_rate = safeEntries(clack.high_rate).map(function(entry) {
+            pop_up_rate = safeEntries(clack.high_rate).map(function(entry) {
                 const [substance, count] = entry;
                 return substance + ": " + from_number(count);
             });
