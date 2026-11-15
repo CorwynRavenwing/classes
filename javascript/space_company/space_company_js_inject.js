@@ -2508,8 +2508,7 @@ function colorize_clack(clack, class_groups) {
 
     // --- 1. CLICKABLE GROUP & DISPLAY/TOOLTIP BASE ---
 
-    // Direct pass-through matching clack.clickable (defaults to "OK")
-    var clickable_class = clack.clickable || "OK";
+    var clickable_class = clack.clickable;
 
     switch (clack.clickable) {
         case "no_button":
@@ -2572,9 +2571,14 @@ function colorize_clack(clack, class_groups) {
             break;
 
         case "OK":
-        default:
             set_display_value(clack.display_id, "");
             pop_up.push("OK");
+            break;
+
+        default:
+            clickable_class = "CLICK_ERROR";
+            set_display_value(clack.display_id, "ERROR");
+            pop_up.push("ERROR: Unknown clickable state '" + clack.clickable + "'");
             break;
     }
 
@@ -2590,8 +2594,8 @@ function colorize_clack(clack, class_groups) {
 
     // --- 2. REQUEST GROUP ---
     var request_class = clack.click_requested ? "requested" : "unrequested";
+    // NOTE: any problems would be "REQUEST_ERROR"
 
-    // Add request status line to the unified popup array
     pop_up.push(clack.click_requested ? "Requested" : "NOT requested");
 
     // Apply group 2: Request status class
@@ -2599,12 +2603,21 @@ function colorize_clack(clack, class_groups) {
 
 
     // --- 3. TYPE GROUP ---
-    var type_class = clack.type || "normal";
-
-    // Add type line to the unified popup array (capitalized or raw as preferred)
-    pop_up.push(type_class.charAt(0).toUpperCase() + type_class.slice(1));
+    var type_class = clack.type;
+    var valid_types = [
+        "normal", "gain", "storage", "dyson",
+        "science", "technologies", "wonder",
+        "rocket", "explore", "research"
+    ];
 
     // Apply group 3: Clack flavor/type class
+    if (valid_types.includes(type_class)) {
+        pop_up.push(type_class.charAt(0).toUpperCase() + type_class.slice(1));
+    } else {
+        type_class = "TYPE_ERROR";
+        pop_up.push("ERROR: Unknown type '" + clack.type + "'");
+    }
+
     add_class_remove_others(tr, type_class, class_groups.type, clack.clean_name);
 
 
@@ -3063,14 +3076,16 @@ function tick() {
             "high_rate",
             "unknown",
             "no_button",
-            "OK"
+            "OK",
+            "CLICK_ERROR"
         ],
         // 2. States based on whether it is requested / being acted on
         request: [
             "requested",
             "unrequested",
             "clicking",
-            "auto_request"
+            "auto_request",
+            "REQUEST_ERROR"
         ],
         // 3. States based on the flavor/type of the Clack
         type: [
@@ -3083,7 +3098,8 @@ function tick() {
             "wonder",
             "rocket",
             "explore",
-            "research"
+            "research",
+            "TYPE_ERROR"
         ]
     };
 
