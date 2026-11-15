@@ -2582,9 +2582,8 @@ function colorize_clack(clack, class_groups) {
             break;
     }
 
-    // Add a separator if Section 1 generated specific details,
-    // to cleanly isolate it from Sections 2 and 3 info.
-    if (clack.clickable !== "OK" && clack.clickable !== "no_button") {
+    // If Section 1 added more than just a single baseline line, add a separator
+    if (pop_up.length > 1) {
         pop_up.push("");
     }
 
