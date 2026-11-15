@@ -2619,11 +2619,11 @@ function colorize_all_clacks(all_clacks_list, class_groups) {
     });
 }
 
-function perform_click(clack, all_click_classes) {
+function perform_click(clack, request_classes) {
     "use strict";
 
     var tr = $( "#" + clack.tr_id );
-    add_class_remove_others(tr, "clicking", all_click_classes, clack.clean_name);
+    add_class_remove_others(tr, "clicking", request_classes, clack.clean_name);
     var button = $( "#" + clack.button_id );
     var desired = clack.desired;
     // console.log('... tr', tr, 'desired', desired, 'button', button);
@@ -2652,11 +2652,11 @@ function perform_click(clack, all_click_classes) {
     return;
 }
 
-function perform_auto_request(clack, desired, all_click_classes) {
+function perform_auto_request(clack, desired, request_classes) {
     "use strict";
 
     var tr = $( "#" + clack.tr_id );
-    add_class_remove_others(tr, "auto_request", all_click_classes, clack.clean_name);
+    add_class_remove_others(tr, "auto_request", request_classes, clack.clean_name);
     // var button = $( "#" + clack.button_id );
     // console.log('... tr', tr, 'desired', clack.desired, 'input', input);
     if (clack.desired) {
@@ -3087,12 +3087,12 @@ function tick() {
         ]
     };
 
-    colorize_clacks_by_clickable(clacks_by_clickable, all_click_classes);
-
-    var clack_by_requested = filter_clacks_by(clacks_by_clickable.OK, "click_requested");
-    if (TEST) { console.log('clack_by_requested:', clack_by_requested); }
+    // Single pass to colorize clickability, requests, and types all at once
+    colorize_all_clacks(all_clacks_list, class_groups);
 
     var clack_by_type = filter_clacks_by(all_clacks_list, "type");
+    var clack_by_requested = filter_clacks_by(clacks_by_clickable.OK, "click_requested");
+    if (TEST) { console.log('clack_by_requested:', clack_by_requested); }
 
     var ok_requested   = clack_by_requested[1] || [];
     var ok_UNrequested = clack_by_requested[0] || [];
@@ -3101,14 +3101,11 @@ function tick() {
     var clack_type_storage = clack_by_type.storage || [];
     var clack_type_dyson   = clack_by_type.dyson   || [];
 
-    colorize_clacks_by_requested(ok_requested, ok_UNrequested, all_click_classes);
-
     // var ok_normal_requested = filter_field_equal(ok_requested, "type", "normal");
     var ok_UNrequested_byType = filter_clacks_by(ok_UNrequested, "type");
 
     var overflow_reasons = get_bump_reasons(clacks_by_clickable);
     var storage_numbers = get_storage_numbers(clack_by_type);
-
     var substances_that_need_bumping = colorize_left_bar(quantities, overflow_reasons, storage_numbers);
 
     choose_and_perform_action(
@@ -3119,7 +3116,7 @@ function tick() {
         clack_type_storage,
         substances_that_need_bumping,
         quantities,
-        all_click_classes
+        class_groups.request // Pass request group down if action functions need it
     );
 
     if (TEST) {
