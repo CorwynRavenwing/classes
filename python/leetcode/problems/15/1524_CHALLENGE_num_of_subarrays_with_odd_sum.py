@@ -28,3 +28,9 @@ class Solution:
 # NOTE: re-ran for challenge:
 # NOTE: Runtime 158 ms Beats 11.83%
 # NOTE: Memory 26.99 MB Beats 5.11%
+
+# NOTE: Acceptance Rate 56.1% (medium)
+
+# NOTE: re-ran for challenge:
+# NOTE: Runtime 160 ms Beats 8.44%
+# NOTE: Memory 27.46 MB Beats 9.92%
