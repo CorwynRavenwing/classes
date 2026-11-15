@@ -2506,13 +2506,32 @@ function colorize_clack(clack, class_groups) {
     var pop_up = [];
     var pop_up_unknown, pop_up_bump, max_time, max_substance, high_cost_time, pop_up_cost, pop_up_rate;
 
-    // --- 1. CLICKABLE GROUP & DISPLAY/TOOLTIP BASE ---
-
     var clickable_class = clack.clickable;
 
+    // Pre-calculate high-cost metrics if present so the switch and popup can both use them
+    max_time = 0;
+    max_substance = "";
+    high_cost_time = clack.high_cost_time || {};
+
+    if (clack.high_cost) {
+        safeEntries(clack.high_cost).forEach(function(entry) {
+            const substance = entry[0]; // count unused here
+            var cost_time = high_cost_time[substance];
+            if (cost_time === "INF") {
+                max_time = cost_time;
+                max_substance = substance;
+            } else if (max_time !== "INF") {
+                if (cost_time > max_time) {
+                    max_time = cost_time;
+                    max_substance = substance;
+                }
+            }
+        });
+    }
+
+    // --- 1. SWITCH FOR PRIMARY COLOR & DISPLAY VALUE ---
     switch (clack.clickable) {
         case "no_button":
-            pop_up.push("No button");
             set_display_value(clack.display_id, "");
             break;
 
@@ -2522,7 +2541,6 @@ function colorize_clack(clack, class_groups) {
                 return "Unknown: " + substance + ": " + from_number(count);
             });
             set_display_value(clack.display_id, pop_up_unknown[0]);
-            pop_up = pop_up.concat(pop_up_unknown);
             break;
 
         case "bump_max":
@@ -2531,33 +2549,10 @@ function colorize_clack(clack, class_groups) {
                 return substance + ": " + from_number(count);
             });
             set_display_value(clack.display_id, pop_up_bump[0]);
-            pop_up.push("Bump max:");
-            pop_up = pop_up.concat(pop_up_bump);
             break;
 
         case "high_cost":
-            max_time = 0;
-            max_substance = "";
-            high_cost_time = clack.high_cost_time;
-            pop_up_cost = safeEntries(clack.high_cost).map(function(entry) {
-                const [substance, count] = entry;
-                var cost_time = high_cost_time[substance];
-                if (cost_time === "INF") {
-                    max_time = cost_time;
-                    max_substance = substance;
-                } else if (max_time !== "INF") {
-                    if (cost_time > max_time) {
-                        max_time = cost_time;
-                        max_substance = substance;
-                    }
-                }
-                return substance + ": " + from_number(count) + " (" + toElapsedTime(cost_time) + ")";
-            });
             set_display_value(clack.display_id, toHHMMSS(max_time) + " " + max_substance);
-            pop_up.push("High cost:");
-            pop_up = pop_up.concat(pop_up_cost);
-            pop_up.push("");
-            pop_up.push("MAX: " + toElapsedTime(max_time));
             break;
 
         case "high_rate":
@@ -2566,30 +2561,82 @@ function colorize_clack(clack, class_groups) {
                 return substance + ": " + from_number(count);
             });
             set_display_value(clack.display_id, pop_up_rate[0]);
-            pop_up.push("High rate/sec:");
-            pop_up = pop_up.concat(pop_up_rate);
             break;
 
         case "OK":
             set_display_value(clack.display_id, "");
-            pop_up.push("OK");
             break;
 
         default:
             clickable_class = "CLICK_ERROR";
             set_display_value(clack.display_id, "ERROR");
-            pop_up.push("ERROR: Unknown clickable state '" + clack.clickable + "'");
             break;
     }
 
-    // If Section 1 added more than just a single baseline line, add a separator
-    if (pop_up.length > 1) {
+    // --- 2. ACCUMULATING POPUP LINES (STAINLESS STACKING) ---
+    if (clack.clickable === "no_button") {
+        pop_up.push("No button");
+    }
+
+    if (clack.unknown) {
+        pop_up_unknown = safeEntries(clack.unknown).map(function(entry) {
+            const [substance, count] = entry;
+            return "Unknown: " + substance + ": " + from_number(count);
+        });
+        pop_up = pop_up.concat(pop_up_unknown);
+        pop_up.push("");
+    }
+
+    if (clack.bump_max) {
+        pop_up_bump = safeEntries(clack.bump_max).map(function(entry) {
+            const [substance, count] = entry;
+            return substance + ": " + from_number(count);
+        });
+        pop_up.push("Bump max:");
+        pop_up = pop_up.concat(pop_up_bump);
         pop_up.push("");
     }
 
     // Apply group 1: Clickable state class
     add_class_remove_others(tr, clickable_class, class_groups.clickable, clack.clean_name);
 
+    // High rate comes first if both exist
+    if (clack.high_rate) {
+        pop_up_rate = safeEntries(clack.high_rate).map(function(entry) {
+            const [substance, count] = entry;
+            return substance + ": " + from_number(count);
+        });
+        pop_up.push("High rate/sec:");
+        pop_up = pop_up.concat(pop_up_rate);
+        pop_up.push("");
+    }
+
+    // High cost follows high rate
+    if (clack.high_cost) {
+        pop_up_cost = safeEntries(clack.high_cost).map(function(entry) {
+            const [substance, count] = entry;
+            var cost_time = high_cost_time[substance];
+            return substance + ": " + from_number(count) + " (" + toElapsedTime(cost_time) + ")";
+        });
+        pop_up.push("High cost:");
+        pop_up = pop_up.concat(pop_up_cost);
+        pop_up.push("");
+        pop_up.push("MAX: " + toElapsedTime(max_time));
+        pop_up.push("");
+    }
+
+    if (clack.clickable === "OK" && !clack.unknown && !clack.bump_max && !clack.high_rate && !clack.high_cost) {
+        pop_up.push("OK");
+    }
+
+    if (clickable_class === "CLICK_ERROR") {
+        pop_up.push("ERROR: Unknown clickable state '" + clack.clickable + "'");
+    }
+
+    // Trim any trailing blank separator if multiple blocks stacked up
+    if (pop_up.length > 1 && pop_up[pop_up.length - 1] === "") {
+        pop_up.pop();
+    }
 
     // --- 2. REQUEST GROUP ---
     var request_class = clack.click_requested ? "requested" : "unrequested";
