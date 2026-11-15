@@ -2640,20 +2640,17 @@ function perform_click(clack, request_classes) {
     var desired = clack.desired;
     // console.log('... tr', tr, 'desired', desired, 'button', button);
 
-    var click_time;
-    click_time = Math.floor(new Date().getTime() / 1000);
-
+    var click_time = Math.floor(new Date().getTime() / 1000);
     var elapsed_s = (click_time - prior_cick_time);
+
     var TIME = toElapsedTime(elapsed_s);
     TIME = "(" + TIME.trim() + ")";
 
     button.click();
-
     prior_cick_time = click_time;
-
     desired -= 1;
 
-    console.log("AUTO-CLICK", TIME, /* GLOBAL_pane_heading, **/ clack.pane_title, clack.name, "(" + clack.desired + "->" + desired + ")");
+    console.log("AUTO-CLICK", TIME, clack.pane_title, clack.name, "(" + clack.desired + "->" + desired + ")");
 
     if (! desired) {
         desired = "";
@@ -2680,7 +2677,7 @@ function perform_auto_request(clack, desired, request_classes) {
         return;
     }
 
-    console.warn("AUTO-REQUEST", /* TIME, */ clack.pane_title, clack.name, "(" + clack.desired + "->" + desired + ")");
+    console.warn("AUTO-REQUEST", clack.pane_title, clack.name, "(" + clack.desired + "->" + desired + ")");
 
     set_object_value(clack.input_id, desired);
     // var input = $( "#" + clack.input_id );
