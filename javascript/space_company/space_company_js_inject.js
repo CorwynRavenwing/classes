@@ -3093,6 +3093,58 @@ function colorize_left_bar(quantities, overflow_reasons, storage_numbers) {
     return substances_that_need_bumping;
 }
 
+function calculateRequestedSubstanceDeficits(allClacks, quantities) {
+    var totalBudget = {};
+    var netDeficits = {};
+    var deficitTimes = {};
+
+    // 1. Accumulate total demand across requested items
+    allClacks.forEach(function(clack) {
+        if (!clack.click_requested) {
+            return;
+        }
+
+        var targetCount = clack.desired || 0;
+        if (targetCount <= 0) {
+            return;
+        }
+
+        var requirements = clack.cost;
+
+        safeEntries(requirements).forEach(function(entry) {
+            const [substance, baseCost] = entry;
+            var itemTotal = baseCost * targetCount;   // Base scale (ignoring incremental increase for a moment)
+
+            if (!totalBudget[substance]) {
+                totalBudget[substance] = 0;
+            }
+            totalBudget[substance] += itemTotal;
+        });
+    });
+
+    // 2. Compute deficits and time to produce
+    safeEntries(totalBudget).forEach(function(entry) {
+        const [substance, requiredAmount] = entry;
+        var q = quantities[substance];
+        var currentStock = (q && typeof q.count === "number") ? q.count : 0;
+        var rate = (q && typeof q.rate === "number") ? q.rate : 0;
+        var deficit = requiredAmount - currentStock;
+
+        if (deficit > 0) {
+            netDeficits[substance] = deficit;
+
+            // Calculate seconds of production required
+            if (rate <= 0) {
+                deficitTimes[substance] = "INF";
+            } else {
+                deficitTimes[substance] = deficit / rate;
+            }
+        }
+    });
+
+    return { deficits: netDeficits, times: deficitTimes };
+}
+
 function tick() {
     "use strict";
     // console.log("tick", tick_id);
@@ -3108,8 +3160,10 @@ function tick() {
     var clacks_ob = get_all_clacks(tabs_available, quantities);
     var all_clacks_list = Object.values(clacks_ob).flat();
     var clacks_by_clickable = filter_clacks_by(all_clacks_list, "clickable");
-
     if (TEST) { console.log('clacks_by_clickable:', clacks_by_clickable); }
+
+    var deficits_ob = calculateRequestedSubstanceDeficits(all_clacks_list, quantities);
+    if (TEST) { console.warn('[***NEW***] deficits:', deficits_ob); }
 
     var class_groups = {
         // 1. States based on whether the clack can be afforded / clicked right now
