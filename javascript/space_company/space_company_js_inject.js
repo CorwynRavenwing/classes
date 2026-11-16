@@ -3293,6 +3293,8 @@ function tick_start() {
     if (tick_id) {
         tick_stop();
     }
+    // not dying, just restarting:
+    dying = false;
     tick_id = setInterval(tick, tick_milliseconds);
     console.warn("tick start", tick_id);
 }
