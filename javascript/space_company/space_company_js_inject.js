@@ -3135,7 +3135,7 @@ function colorize_left_bar(quantities, overflow_reasons, storage_numbers, defici
         }
         add_classes_remove_others(targetImg, bump_classes, all_bump_classes, 'bump class');
 
-        // 2. Handle TR Time-to-Produce Tier Classes (4px Dashed Border)
+        // 2. Handle TR Time-to-Produce Tier Classes (4px Solid Border)
         var tier_classes = [];
         var seconds = deficit_times[substance];
 
@@ -3145,26 +3145,26 @@ function colorize_left_bar(quantities, overflow_reasons, storage_numbers, defici
         }
         add_classes_remove_others(tr, tier_classes, all_tier_classes, 'tier class');
 
-        // 3. Build Unified Tooltip Array for set_ob_title_by_array
+        // 3. Handle Rate Cell Coloring & Formatting
         var tooltip_lines = [];
+
+        // Section A: Bump Info
         if (reason_arr.length) {
             tooltip_lines.push("Bump Info:");
-            // Push each reason on its own line
             reason_arr.forEach(function(reasonLine) {
                 tooltip_lines.push("  " + reasonLine);
             });
         }
 
+        // Section B: Time Until OK
         if (seconds !== null && seconds !== undefined) {
-            if (tooltip_lines.length > 0) {
-                tooltip_lines.push(""); // blank spacer line
-            }
+            if (tooltip_lines.length > 0) { tooltip_lines.push(""); }
             var humanTime = (seconds === Infinity || seconds === "INF" || isNaN(seconds)) ? "INF" : toHHMMSS(seconds);
             tooltip_lines.push("Time until OK: " + humanTime);
         }
         // console.log('debug: overflow overflow_class', overflow_class);
 
-        // Apply via your array-based title helper
+        // Apply via array title helper
         if (tooltip_lines.length > 0) {
             set_ob_title_by_array(tr, tooltip_lines);
         } else {
