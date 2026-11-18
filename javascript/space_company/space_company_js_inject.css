@@ -1,12 +1,26 @@
 /* CSS for Space Company game autorunner */
 
 /* left sidebar of substances: */
-.already_bumped {
-    border: 2px solid orange;
+
+/* Need-bumped indicator using a discrete corner dot/badge */
+
+/* Base style for flagged substance icons */
+img.substance-bump {
+    /* optional base transition if you want smooth state changes */
 }
 
-.bump_my_max {
-    border: 2px solid red;
+/* Already bumped: clean orange outline around the icon */
+img.already-bumped {
+    outline: 4px solid orange;
+    outline-offset: 1px;
+    border-radius: 2px;
+}
+
+/* Bump my max: striking red outline with a soft glow */
+img.bump-my-max {
+    outline: 4px solid red;
+    outline-offset: 1px;
+    box-shadow: 0 0 4px red;
 }
 
 /* right pane of clacks - Clickability Group: */
