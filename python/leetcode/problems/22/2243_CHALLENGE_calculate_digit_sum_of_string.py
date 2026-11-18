@@ -30,3 +30,8 @@ class Solution:
 
         return s
 
+# NOTE: Acceptance Rate 77.6% (easy)
+
+# NOTE: re-ran for challenge:
+# NOTE: Runtime 1 ms Beats 27.72%
+# NOTE: Memory 19.14 MB Beats 73.56%
