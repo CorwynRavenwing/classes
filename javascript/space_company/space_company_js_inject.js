@@ -3051,12 +3051,46 @@ function doublings_between(from_val, to_val) {
     return answer;
 }
 
-function colorize_left_bar(quantities, overflow_reasons, storage_numbers) {
+function getDeficitTierClass(deficit) {
+    "use strict";
+    if (deficit === "INF" || deficit === Infinity || deficit === null || deficit === undefined) {
+        return "deficit-tier-inf";
+    }
+    var sec = Number(deficit);
+    if (!Number.isFinite(sec) || sec < 0) {
+        return "deficit-tier-inf";
+    }
+    if (sec < 60)                 { return "deficit-tier-seconds"; }
+    if (sec < 60 * 60)            { return "deficit-tier-minutes"; }
+    if (sec < 60 * 60 * 24)       { return "deficit-tier-hours";   }
+    if (sec < 60 * 60 * 24 * 7)   { return "deficit-tier-days";    }
+    if (sec < 60 * 60 * 24 * 365) { return "deficit-tier-weeks";   }
+    return "deficit-tier-years";
+}
+
+function colorize_left_bar(quantities, overflow_reasons, storage_numbers, deficits_ob) {
     "use strict";
 
-    var all_overflow_classes = ["bump_my_max", "already_bumped"];
+    var all_bump_classes = [
+        "substance-item",
+        "substance-bump",
+        "bump-my-max",
+        "already-bumped"
+    ];
+
+    var all_tier_classes = [
+        "deficit-tier-seconds",
+        "deficit-tier-minutes",
+        "deficit-tier-hours",
+        "deficit-tier-days",
+        "deficit-tier-weeks",
+        "deficit-tier-years",
+        "deficit-tier-inf"
+    ];
 
     var substances_that_need_bumping = {};
+    // Extract the times dictionary safely
+    var deficit_times = (deficits_ob && deficits_ob.times) ? deficits_ob.times : {};
 
     safeEntries(quantities).forEach(function(quant) {
         const [substance, leftbar_tab] = quant;
@@ -3077,7 +3111,7 @@ function colorize_left_bar(quantities, overflow_reasons, storage_numbers) {
         var reason_arr = overflow_reasons_arr.map(function(item) {
             const [reason, count] = item;
             var max = leftbar_tab.max;
-            if (! max) { return "[no max]"; }
+            if (!max) { return "[no max]"; }
             max = to_number(max);
             var multiplier = doublings_between(max, count);
             max_multiplier = Math.max(multiplier, max_multiplier);
@@ -3085,26 +3119,64 @@ function colorize_left_bar(quantities, overflow_reasons, storage_numbers) {
         });
         // console.log('debug: overflow reason_arr', reason_arr);
 
-        var tr = $( '#' + leftbar_tab.tr_id );
-        var overflow_class = "";
+        var tr = $('#' + leftbar_tab.tr_id);
+        var targetImg = tr.find('img');
+
+        // 1. Handle Image Bump Classes (Outline)
+        var bump_classes = ['substance-item'];
         if (reason_arr.length) {
+            bump_classes.push('substance-bump');
             if (storage_numbers[substance]) {
-                overflow_class = "already_bumped";
+                bump_classes.push('already-bumped');
             } else {
-                overflow_class = "bump_my_max";
                 substances_that_need_bumping[substance] = max_multiplier;
+                bump_classes.push('bump-my-max');
             }
         }
-        // console.log('debug: overflow overflow_class', overflow_class);
-        add_class_remove_others(tr, overflow_class, all_overflow_classes, 'overflow class');
+        add_classes_remove_others(targetImg, bump_classes, all_bump_classes, 'bump class');
 
-        set_ob_title_by_array(tr, reason_arr);
+        // 2. Handle TR Time-to-Produce Tier Classes (4px Dashed Border)
+        var tier_classes = [];
+        var seconds = deficit_times[substance];
+
+        if (seconds !== null && seconds !== undefined) {
+            var tierClass = getDeficitTierClass(seconds);
+            tier_classes.push(tierClass);
+        }
+        add_classes_remove_others(tr, tier_classes, all_tier_classes, 'tier class');
+
+        // 3. Build Unified Tooltip Array for set_ob_title_by_array
+        var tooltip_lines = [];
+        if (reason_arr.length) {
+            tooltip_lines.push("Bump Info:");
+            // Push each reason on its own line
+            reason_arr.forEach(function(reasonLine) {
+                tooltip_lines.push("  " + reasonLine);
+            });
+        }
+
+        if (seconds !== null && seconds !== undefined) {
+            if (tooltip_lines.length > 0) {
+                tooltip_lines.push(""); // blank spacer line
+            }
+            var humanTime = (seconds === Infinity || seconds === "INF" || isNaN(seconds)) ? "INF" : toHHMMSS(seconds);
+            tooltip_lines.push("Time until OK: " + humanTime);
+        }
+        // console.log('debug: overflow overflow_class', overflow_class);
+
+        // Apply via your array-based title helper
+        if (tooltip_lines.length > 0) {
+            set_ob_title_by_array(tr, tooltip_lines);
+        } else {
+            tr.removeAttr('title');
+        }
     });
 
     return substances_that_need_bumping;
 }
 
 function calculateRequestedSubstanceDeficits(allClacks, quantities) {
+    "use strict";
     var totalBudget = {};
     var netDeficits = {};
     var deficitTimes = {};
@@ -3230,7 +3302,12 @@ function tick() {
 
     var overflow_reasons = get_bump_reasons(clacks_by_clickable);
     var storage_numbers = get_storage_numbers(clack_by_type);
-    var substances_that_need_bumping = colorize_left_bar(quantities, overflow_reasons, storage_numbers);
+    var substances_that_need_bumping = colorize_left_bar(
+        quantities,
+        overflow_reasons,
+        storage_numbers,
+        deficits_ob
+    );
 
     choose_and_perform_action(
         ok_requested,
