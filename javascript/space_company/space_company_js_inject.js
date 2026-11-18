@@ -235,18 +235,20 @@ function uniqueId(ob, prefix) {
 }
 
 var debug_classes = '';
-function add_class_remove_others(ob, className, classList, ob_name) {
+function add_classes_remove_others(ob, classAddList, classRemoveList, ob_name) {
     "use strict";
-    var old_classes = ob.attr("class");
-    if (className) {
-        ob.addClass(className);
-    }
 
-    classList.forEach(function(remove_me) {
-        if (remove_me !== className) {
+    var old_classes = ob.attr("class");
+
+    classAddList.forEach(function(add_me) {
+        ob.addClass(add_me);
+    });
+    classRemoveList.forEach(function(remove_me) {
+        if (!classAddList.includes(remove_me)) {
             ob.removeClass(remove_me);
         }
     });
+
     var new_classes = ob.attr("class");
 
     if ((debug_classes === ob_name) || (debug_classes === 'all')) {
@@ -254,10 +256,19 @@ function add_class_remove_others(ob, className, classList, ob_name) {
             console.warn(
                 "debug classes:", ob_name,
                 "(" + old_classes + "->" + new_classes + ")",
-                "+" + className + " -", classList
+                "+" + classAddList + " -", classRemoveList
             );
         }
     }
+}
+
+function add_class_remove_others(ob, className, classRemoveList, ob_name) {
+    "use strict";
+    var classAddList = [];
+    if (className) {
+        classAddList.push(className);
+    }
+    return add_classes_remove_others(ob, classAddList, classRemoveList, ob_name);
 }
 
 function panesdesc_2_allowed(pane_descriptors, tabs_available) {
