@@ -3177,9 +3177,15 @@ function colorize_left_bar(quantities, overflow_reasons, storage_numbers, defici
 
 function calculateRequestedSubstanceDeficits(allClacks, quantities) {
     "use strict";
-    var totalBudget = {};
-    var netDeficits = {};
-    var deficitTimes = {};
+
+    var deficits_ob = {
+        requested: {},      // list of requested clack names, with counts
+        budget: {},         // total costs of requested items, with quantities
+        deficits: {},       // total cost minus quantity available
+        times: {},          // deficits as seconds of production
+        rate_deficits: {}   // total net rate shortage per substance
+    };
+
 
     // 1. Accumulate total demand across requested items
     allClacks.forEach(function(clack) {
@@ -3198,15 +3204,15 @@ function calculateRequestedSubstanceDeficits(allClacks, quantities) {
             const [substance, baseCost] = entry;
             var itemTotal = baseCost * targetCount;   // Base scale (ignoring incremental increase for a moment)
 
-            if (!totalBudget[substance]) {
-                totalBudget[substance] = 0;
+            if (!deficits_ob.budget[substance]) {
+                deficits_ob.budget[substance] = 0;
             }
-            totalBudget[substance] += itemTotal;
+            deficits_ob.budget[substance] += itemTotal;
         });
     });
 
     // 2. Compute deficits and time to produce
-    safeEntries(totalBudget).forEach(function(entry) {
+    safeEntries(deficits_ob.budget).forEach(function(entry) {
         const [substance, requiredAmount] = entry;
         var q = quantities[substance];
         var currentStock = (q && typeof q.count === "number") ? q.count : 0;
@@ -3214,18 +3220,18 @@ function calculateRequestedSubstanceDeficits(allClacks, quantities) {
         var deficit = requiredAmount - currentStock;
 
         if (deficit > 0) {
-            netDeficits[substance] = deficit;
+            deficits_ob.deficits[substance] = deficit;
 
             // Calculate seconds of production required
             if (rate <= 0) {
-                deficitTimes[substance] = "INF";
+                deficits_ob.times[substance] = "INF";
             } else {
-                deficitTimes[substance] = deficit / rate;
+                deficits_ob.times[substance] = deficit / rate;
             }
         }
     });
 
-    return { deficits: netDeficits, times: deficitTimes };
+    return deficits_ob;
 }
 
 function tick() {
