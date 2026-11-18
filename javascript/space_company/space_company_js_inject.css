@@ -157,10 +157,10 @@ li.active {
 }
 
 /* Time-to-produce dashed border tiers */
-.deficit-tier-seconds { border: 4px dashed #93c47d; } /* 0 <= sec < 60: Soft green */
-.deficit-tier-minutes { border: 4px dashed #ffe599; } /* < 1 hour: Soft yellow */
-.deficit-tier-hours   { border: 4px dashed #f9cb9c; } /* < 1 day: Soft orange */
-.deficit-tier-days    { border: 4px dashed #ea9999; } /* < 1 week: Soft red */
-.deficit-tier-weeks   { border: 4px dashed #b4a7d6; } /* < 1 year: Soft purple */
-.deficit-tier-years   { border: 4px dashed #8e7cc3; } /* >= 1 year: Deep purple */
-.deficit-tier-inf     { border: 4px dashed #666666; } /* "INF": Muted gray */
+tr.deficit-tier-seconds { border: 4px solid #93c47d; /* < 1 min: Soft green */ }
+tr.deficit-tier-minutes { border: 4px solid #ffe599; /* < 1 hour: Soft yellow */ }
+tr.deficit-tier-hours   { border: 4px solid #f9cb9c; /* < 1 day: Soft orange */ }
+tr.deficit-tier-days    { border: 4px solid #ea9999; /* < 1 week: Soft red */ }
+tr.deficit-tier-weeks   { border: 4px solid #b4a7d6; /* < 1 year: Soft purple */ }
+tr.deficit-tier-years   { border: 4px solid #8e7cc3; /* >= 1 year: Deep purple */ }
+tr.deficit-tier-inf     { border: 4px solid #666666; /* INF: Muted gray */ }
