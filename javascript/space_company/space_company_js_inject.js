@@ -3197,8 +3197,12 @@ function calculateRequestedSubstanceDeficits(allClacks, quantities) {
         if (targetCount <= 0) {
             return;
         }
+        // if (TEST) { console.warn('clack:', clack); }
+        var clackName = clack.pane_title + ':' + clack.clean_name;
+        deficits_ob.requested[clackName] = targetCount;
 
         var requirements = clack.cost;
+        if (TEST) { console.warn('clack:', clackName, 'requirements:', requirements); }
 
         safeEntries(requirements).forEach(function(entry) {
             const [substance, baseCost] = entry;
