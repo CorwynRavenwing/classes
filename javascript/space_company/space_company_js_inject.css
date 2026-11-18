@@ -164,3 +164,15 @@ tr.deficit-tier-days    { border: 4px solid #ea9999; /* < 1 week: Soft red */ }
 tr.deficit-tier-weeks   { border: 4px solid #b4a7d6; /* < 1 year: Soft purple */ }
 tr.deficit-tier-years   { border: 4px solid #8e7cc3; /* >= 1 year: Deep purple */ }
 tr.deficit-tier-inf     { border: 4px solid #666666; /* INF: Muted gray */ }
+
+/* Base rate cell styling */
+.rate-cell {
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: bold;
+}
+
+/* Rate deficit severity tiers */
+.rate-tier-low    { background-color: rgba(255, 229, 153, 0.25); color: #b45f06; } /* Minor rate shortfall */
+.rate-tier-medium { background-color: rgba(249, 203, 156, 0.25); color: #a64d79; } /* Moderate shortfall */
+.rate-tier-high   { background-color: rgba(234, 153, 153, 0.25); color: #990000; } /* Severe rate bottleneck */
