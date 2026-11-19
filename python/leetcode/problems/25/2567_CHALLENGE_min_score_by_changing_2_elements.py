@@ -28,5 +28,12 @@ class Solution:
             nums[-2] - nums[1],
             nums[-1] - nums[2],
         ])
+
 # NOTE: Runtime 270 ms Beats 47.33%
 # NOTE: Memory 29.23 MB Beats 9.33%
+
+# NOTE: Acceptance Rate 52.0% (medium)
+
+# NOTE: re-ran for challenge:
+# NOTE: Runtime 34 ms Beats 62.16%
+# NOTE: Memory 31.25 MB Beats 61.26%
