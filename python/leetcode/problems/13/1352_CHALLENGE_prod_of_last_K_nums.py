@@ -36,3 +36,9 @@ class ProductOfNumbers:
 # NOTE: Runtime 3541 ms Beats 5.18%
 # NOTE: Memory 32.32 MB Beats 11.26%
 # NOTE: same time and memory; much worse percentages
+
+# NOTE: Acceptance Rate 66.4% (medium)
+
+# NOTE: re-ran for challenge:
+# NOTE: Runtime 2669 ms Beats 7.98%
+# NOTE: Memory 34.77 MB Beats 7.14%
