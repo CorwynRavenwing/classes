@@ -39,3 +39,9 @@ class Cashier:
 # NOTE: Accepted on first Submit
 # NOTE: Runtime 181 ms Beats 5.10%
 # NOTE: Memory 30.06 MB Beats 9.65%
+
+# NOTE: Acceptance Rate 68.5% (medium)
+
+# NOTE: re-ran for challenge:
+# NOTE: Runtime 175 ms Beats 6.25%
+# NOTE: Memory 30.89 MB Beats 23.75%
