@@ -55,3 +55,9 @@ class Solution:
 # NOTE: Accepted on first Submit
 # NOTE: Runtime 1268 ms Beats 5.11%
 # NOTE: Memory 49.30 MB Beats 76.81%
+
+# NOTE: Acceptance Rate 61.4% (medium)
+
+# NOTE: re-ran for challenge:
+# NOTE: Runtime 1078 ms Beats 5.21%
+# NOTE: Memory 51.76 MB Beats 36.46%
