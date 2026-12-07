@@ -94,3 +94,10 @@ class Solution:
 # NOTE: Acceptance Rate 46.3% (HARD)
 # NOTE: Runtime 2304 ms Beats 5.43%
 # NOTE: Memory 71.22 MB Beats 100.00%
+
+# NOTE: Acceptance Rate 67.0% (HARD)
+
+# NOTE: re-ran for challenge:
+# NOTE: ... and the code that worked before, now gives "pop from empty list"
+# NOTE: ... doing 'continue' at that point instead, gives Time Limit Exceeded
+# NOTE: now is INCOMPLETE even though it worked the last time it came up as a challenge

@@ -47,3 +47,8 @@ class Solution:
         
         return foods
 
+# NOTE: Acceptance Rate 49.4% (medium)
+
+# NOTE: re-ran for challenge:
+# NOTE: Runtime 314 ms Beats 5.26%
+# NOTE: Memory 20.66 MB Beats 16.23%
