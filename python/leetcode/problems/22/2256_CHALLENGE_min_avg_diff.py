@@ -27,5 +27,12 @@ class Solution:
                     print(f'  It is not going to get any lower')
                     break
         return answer
+
 # NOTE: Runtime 581 ms Beats 100.00%    *** WOW ***
 # NOTE: Memory 27.42 MB Beats 27.78%
+
+# NOTE: Acceptance Rate 44.2% (medium)
+
+# NOTE: re-ran for challenge:
+# NOTE: Runtime 54 ms Beats 99.40%
+# NOTE: Memory 29.06 MB Beats 99.40%
